@@ -1,0 +1,112 @@
+{% extends 'base/layout.html' %}
+
+{% block content %}
+
+<h2>🚀 LIMS Dashboard (LIVE)</h2>
+<p class="text-muted" style="font-size:0.85rem;">Auto-refreshes every 10 seconds</p>
+
+<!-- ===== Bare Metal Host Stats ===== -->
+<h5 class="mt-4 mb-2">🖥️ Bare Metal Host</h5>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px;">
+    <div class="card p-3">
+        <small class="text-muted">CPU Cores</small>
+        <h4 class="mt-1">{{ host_cpu_cores }}</h4>
+    </div>
+    <div class="card p-3">
+        <small class="text-muted">CPU Load (1 min avg)</small>
+        <h4 class="mt-1">{{ host_cpu_load }}</h4>
+    </div>
+    <div class="card p-3">
+        <small class="text-muted">RAM Used / Total</small>
+        <h4 class="mt-1">{{ host_used_ram }} / {{ host_total_ram }} GB</h4>
+        <div class="progress mt-2" style="height:6px;">
+            <div class="progress-bar bg-info"
+                 style="width:{% if host_total_ram > 0 %}{{ host_used_ram|floatformat:0 }}{% else %}0{% endif %}%">
+            </div>
+        </div>
+    </div>
+    <div class="card p-3">
+        <small class="text-muted">Disk Used / Total</small>
+        <h4 class="mt-1">{{ host_disk_used }} / {{ host_disk_total }} GB</h4>
+        <div class="progress mt-2" style="height:6px;">
+            <div class="progress-bar bg-warning"
+                 style="width:{% if host_disk_total > 0 %}{{ host_disk_used|floatformat:0 }}{% else %}0{% endif %}%">
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== VM Totals ===== -->
+<h5 class="mt-2 mb-2">⚙️ VM Allocation Summary</h5>
+<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-bottom:24px;">
+    <div class="card p-3">
+        <small class="text-muted">Total vCPUs Allocated</small>
+        <h4 class="mt-1">{{ total_vcpus }}</h4>
+    </div>
+    <div class="card p-3">
+        <small class="text-muted">Total RAM Allocated</small>
+        <h4 class="mt-1">{{ total_ram_alloc }} MB</h4>
+    </div>
+</div>
+
+<!-- ===== VM Table ===== -->
+<h5 class="mt-2 mb-2">🖥️ Virtual Machines</h5>
+<div class="card p-3">
+    <table class="table table-hover">
+        <thead class="table-dark">
+            <tr>
+                <th>Name</th>
+                <th>Status</th>
+                <th>vCPUs</th>
+                <th>CPU Usage %</th>
+                <th>RAM Used (MB)</th>
+                <th>RAM Allocated (MB)</th>
+                <th>Net RX (KB/s)</th>
+                <th>Net TX (KB/s)</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for vm in vms %}
+            <tr>
+                <td><strong>{{ vm.name }}</strong></td>
+                <td>
+                    {% if vm.status == "Running" %}
+                        <span class="badge bg-success">🟢 Running</span>
+                    {% else %}
+                        <span class="badge bg-secondary">⚫ Stopped</span>
+                    {% endif %}
+                </td>
+                <td>{{ vm.vcpus }}</td>
+                <td>
+                    <span class="badge bg-info">{{ vm.cpu }}%</span>
+                    <div class="progress mt-1" style="height:4px;min-width:60px;">
+                        <div class="progress-bar" style="width:{{ vm.cpu }}%"></div>
+                    </div>
+                </td>
+                <td>{{ vm.ram }}</td>
+                <td>{{ vm.max_ram }}</td>
+                <td>
+                    {% if vm.net_rx > 0 %}
+                        <span class="text-success">↓ {{ vm.net_rx }}</span>
+                    {% else %}
+                        <span class="text-muted">0</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if vm.net_tx > 0 %}
+                        <span class="text-primary">↑ {{ vm.net_tx }}</span>
+                    {% else %}
+                        <span class="text-muted">0</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<script>
+setTimeout(function() { location.reload(); }, 10000);
+</script>
+
+{% endblock %}

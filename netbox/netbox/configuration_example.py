@@ -16,8 +16,8 @@ DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.postgresql',  # Database engine
         'NAME': 'netbox',         # Database name
-        'USER': '',               # PostgreSQL username
-        'PASSWORD': '',           # PostgreSQL password
+        'USER': 'user',               # PostgreSQL username
+        'PASSWORD': 'harshit',           # PostgreSQL password
         'HOST': 'localhost',      # Database server
         'PORT': '',               # Database port (leave blank for default)
         'CONN_MAX_AGE': 300,      # Max database connection age
